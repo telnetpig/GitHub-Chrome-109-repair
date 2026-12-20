@@ -4,11 +4,14 @@
 
 GitHub 在 2026 年 12 月移除部分旧浏览器兼容代码后，旧版 Chrome 打开仓库时可能出现 500、Something went wrong 或 UI service 错误。本扩展尝试在页面初始化时补齐缺失的 JavaScript API，无需安装油猴，也不修改 Chrome 主程序。
 
-> 本项目是非官方兼容性补丁。已通过本地 Node.js 模拟测试，尚未在 Windows 7 + Chrome 109 实机上验证；不能保证修复所有 GitHub 功能，也不能修复旧浏览器自身的安全漏洞。
+> **实机验证通过（2026-12-21）：** 项目维护者在 Windows 7 + Chrome 109 环境安装本扩展后，确认原先无法打开的 GitHub 仓库页面已可正常打开。
+>
+> 本项目是非官方兼容性补丁，已通过本地 Node.js 模拟测试及上述实机访问验证，不保证所有 GitHub 功能及其他旧浏览器均可用，也不能修复旧浏览器自身的安全漏洞。
 
 ## 下载
 
-- **[GitHub-Chrome109-Fix-v1.0.zip](GitHub-Chrome109-Fix-v1.0.zip?raw=true)**（可直接解压安装）
+- **[GitHub-Chrome109-Fix-v1.0.zip](https://github.com/telnetpig/GitHub-Chrome-109-repair/releases/download/v1.0.0/GitHub-Chrome109-Fix-v1.0.zip)**（v1.0.0 正式版，可直接解压安装）
+- [版本发布说明](https://github.com/telnetpig/GitHub-Chrome-109-repair/releases/tag/v1.0.0)
 - SHA-256：
   `c64f2985c40704c501390e24d0a460063b73305c4339774c7faf069effd3593d`
 
@@ -65,11 +68,11 @@ node tests/test-polyfills.cjs
 node tests/test-registration.cjs
 ```
 
-测试覆盖缺失 API 的常见调用、原生方法保留、域名限制、重复注入、模拟注册逻辑等。实际网页兼容性仍需要实机验证；这些是针对常见调用的兼容补丁，并非完整标准实现。
+测试覆盖缺失 API 的常见调用、原生方法保留、域名限制、重复注入、模拟注册逻辑等。已在一台 Windows 7 + Chrome 109 实机验证仓库页面可正常打开，其他功能和环境仍需进一步验证；这些是针对常见调用的兼容补丁，并非完整标准实现。
 
 ## English
 
-A standalone Manifest V3 extension designed to restore missing JavaScript APIs on github.com in Chrome 109. No userscript manager required. Download the ZIP, extract it, open `chrome://extensions/`, enable Developer mode, and use **Load unpacked** to select the folder containing manifest.json. Reload GitHub. This project has passed local simulated tests but has not been verified on Windows 7 + Chrome 109 hardware. It is unofficial and does not address browser security vulnerabilities.
+A standalone Manifest V3 extension designed to restore missing JavaScript APIs on github.com in Chrome 109. No userscript manager required. Download the ZIP, extract it, open `chrome://extensions/`, enable Developer mode, and use **Load unpacked** to select the folder containing manifest.json. Reload GitHub. This project has passed local simulated tests. On December 21, 2026, the maintainer confirmed that GitHub repository pages opened successfully on a Windows 7 + Chrome 109 machine after installing the extension. Other features and environments have not been comprehensively tested. It is unofficial and does not address browser security vulnerabilities.
 
 ## References
 
