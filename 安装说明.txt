@@ -1,0 +1,65 @@
+﻿GitHub Chrome 109 兼容修复 v1.0.0
+======================================
+用途：Windows 7 下 Chrome 109 访问 GitHub 仓库出现 500、Something went wrong、UI service 错误等，
+且原因确为前端缺少新 JavaScript API 时，尝试恢复网站。独立扩展，不依赖油猴。
+
+安装（无需运行任何 exe 或命令）
+1. 将 ZIP 完整解压到一个永久保留的目录，例如 D:\ChromeExtensions\GitHub-Chrome109-Fix。
+2. 打开原来的 Chrome，在地址栏输入 chrome://extensions/ 并回车。
+3. 打开页面右上角“开发者模式”。
+4. 点击“加载已解压的扩展程序”，选择解压后包含 manifest.json 的 GitHub-Chrome109-Fix 文件夹。
+5. 扩展管理页出现“GitHub Chrome 109 兼容修复”。可以点击工具栏拼图图标找到该扩展。
+   等待出现 OK 标记，或打开扩展弹窗，显示“补丁已注册，可以刷新 GitHub。”
+6. 打开 GitHub 任意仓库（例如 https://github.com/microsoft/vscode），按 Ctrl + F5 强制刷新。
+7. 如此前安装过同类油猴脚本或兼容补丁，建议先禁用其中针对 GitHub 的重复脚本，再刷新。
+   不必删除其他油猴脚本，不必清除 Cookie、退出 GitHub 账号或修改代理。
+
+说明
+- 只请求 scripting 权限和 https://github.com/* 网站权限。不在其他网站、子域或 iframe 注入补丁。
+- 使用 Chrome 102+ 支持的 chrome.scripting.registerContentScripts() 动态注册：
+  world: MAIN；runAt: document_start；persistAcrossSessions: true。
+  这样能在网页自身的 JS 环境中、页面初始化时安装补丁，而不依赖 Chrome 111+ 的静态
+  content_scripts.world 字段。安装后打开的新页面会匹配注册规则。
+- 只在 API 缺失时安装，不覆盖已经存在的原生方法；不向外部服务联网、读取 Cookie、
+  收集账号密码或存储/传输网页内容；不调用其他外部依赖。
+- API 范围：Promise.withResolvers/try、URL.canParse/parse、Array 的新方法、
+  Array.fromAsync、Object/Map.groupBy、String 的 UTF-16 方法、Set 的集合运算、
+  AbortSignal.any、Request/Response/Blob.bytes、RegExp.escape 等。
+  这是面向常见 GitHub 调用的补丁，不是每个 ECMAScript/Web API 的完整标准实现。
+
+排查
+A. 点击扩展图标，若显示“补丁已注册”，在 GitHub 项目页面按 Ctrl+F5。
+B. 按 F12 -> Console，在控制台查找 [GitHub 109 Fix] Ready. Added:
+   （如果有过滤条件，清除过滤并确保显示 Info 级别）。
+   如果出现该日志，说明本页脚本已经执行；若之后仍报错，请记录第一条红色错误及其堆栈。
+   可另在 Console 按回车执行：
+   typeof Promise.withResolvers
+   typeof URL.canParse
+   typeof Array.prototype.toSorted
+   三项应显示 "function"。这仅用于诊断，不能证明 GitHub 全部功能正常。
+C. 如果扩展图标显示 ! 或弹窗显示注册失败，打开 chrome://extensions/ 查看扩展错误，
+   点击“重新注册补丁”，成功后刷新 GitHub。如果不成功，记录错误信息。
+D. 如果新页面正常而原来打开的 GitHub 标签页异常，关闭旧标签页后重新打开。
+E. 禁用或移除此扩展、重新打开 GitHub 页面即可撤销补丁。不要删除解压目录，
+   直到在 Chrome 中完成卸载。
+
+测试与限制
+- 已用 Node.js 模拟缺失 API，测试补丁核心方法、域名限制、重复执行、原生方法保留；
+  已模拟测试动态注册、持久注册参数、启动事件和权限范围。
+- 可选：如已安装 Node.js，可在解压目录运行
+    node tests/test-polyfills.cjs
+    node tests/test-registration.cjs
+  正常使用不需要 Node.js。测试使用人工模拟和本地断言，不发送实际 GitHub 请求。
+- 本次没有 Windows 7 + Chrome 109 实机环境，因此尚未实测 GitHub 页面恢复情况。
+  Node.js 测试不等于真实 Chrome 中的注入时序验证，也不保证未来 GitHub 的所有功能可用。
+- 补丁无法增加 Chrome 内核不支持的 JS 新语法，也不能修复旧浏览器自身的安全漏洞。
+- 不应把扩展安装到任意网站或扩大站点权限。
+
+参考（技术背景与 API 文档）
+GitHub 官方关于移除旧浏览器兼容代码的讨论：
+https://github.com/orgs/community/discussions/215181
+Chrome scripting API（RegisteredContentScript.world: Chrome 102+）：
+https://developer.chrome.com/docs/extensions/reference/api/scripting
+GitHub 相关缺失 API 的社区反馈：
+https://greasyfork.org/en/scripts/610070-github-legacy-browser-compatibility
+本扩展的补丁和注册代码为独立实现，不依赖上述项目的远程代码。
